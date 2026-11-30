@@ -573,6 +573,7 @@ When `.github/workflows/preview.yaml` doesn't exist, `harper preview setup` offe
 <details>
 <summary>The starter workflow</summary>
 
+{/* prettier-ignore */}
 ```yaml
 # Written by `harper preview setup`.
 # From December 2, 2026, in a public repository, pull_request_target runs only if an Actions event policy targeting this repository and this file allows it. https://docs.github.com/actions/how-tos/administer/control-workflow-execution
@@ -580,7 +581,7 @@ name: Preview
 on:
   pull_request_target:
     types: [opened, reopened, synchronize, closed]
-    branches: ['main']
+    branches: ["main"]
 permissions: {}
 jobs:
   deploy:
@@ -598,7 +599,7 @@ jobs:
         uses: HarperFast/deploy-action@a4a8af4e47add946657310b546f9e483d44b5cc5 # v1.0.1
         with:
           target: ${{ vars.HARPER_PREVIEW_TARGET }}
-          app: 'my-app'
+          app: "my-app"
           preview: true
   cleanup:
     if: vars.HARPER_PREVIEW_TARGET != '' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
@@ -613,7 +614,7 @@ jobs:
         uses: HarperFast/deploy-action@a4a8af4e47add946657310b546f9e483d44b5cc5 # v1.0.1
         with:
           target: ${{ vars.HARPER_PREVIEW_TARGET }}
-          app: 'my-app'
+          app: "my-app"
           preview: true
 ```
 
