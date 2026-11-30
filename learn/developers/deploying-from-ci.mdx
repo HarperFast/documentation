@@ -462,18 +462,18 @@ harper preview setup app=my-app
 4. It sets the repository variable `HARPER_PREVIEW_TARGET` to the cluster's URL.
 5. In a public repository, when the workflow is the starter setup writes, it creates the Actions event policy that lets the workflow run on `pull_request_target`, if your `gh` account is a repository admin and you agreed when it checked the GitHub side; without a terminal, pass `actions_policy=true` <VersionBadge type="changed" version="v5.4.3" />. See [Public repositories: allow `pull_request_target`](#public-repositories-allow-pull_request_target).
 
-Commit the workflow to the default branch. GitHub runs a `pull_request_target` workflow from there, not from the PR.
+Commit the workflow to the default branch. GitHub runs a `pull_request_target` workflow from there, not from the PR. Create [the GitHub environments](#create-the-github-environments) before you commit it, so the first PR's deploy runs under their rules.
 
 A few options change what setup enables, and three need the matching action input in both jobs. The CLI reference describes [`harper preview setup`](/reference/v5/cli/commands#harper-preview-setup) itself.
 
-| `harper preview setup` | What it does                                                                                                                                                                        | Action input                |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `actions_policy=true`  | Creates the Actions event policy a public repository needs without asking, for a setup run without a terminal. <VersionBadge type="changed" version="v5.4.3" />                     | none                        |
-| `credential=true`      | Seals a GitHub token for the cluster to fetch each PR's commit with, for a private repository; setup offers it when it sees one. See [Private repositories](#private-repositories). | `credential: true`          |
-| `dataMode=shared`      | Lets previews use the cluster's databases rather than requiring a branch of them.                                                                                                   | `branched_databases: false` |
-| `domain=<domain>`      | Sets the preview domain, for a self-managed cluster or one you reach through a custom domain.                                                                                       | `domain: <domain>`          |
-| `maxPreviews=<n>`      | Caps how many previews of the application each node keeps live. A deploy past the cap is refused, so close PRs you are done with.                                                   | none                        |
-| `maxTtlDays=<days>`    | The longest a preview lives after its last deploy, `7` by default.                                                                                                                  | none                        |
+| `harper preview setup` | What it does                                                                                                                                                                                                   | Action input                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `actions_policy=true`  | Creates the Actions event policy a public repository needs without asking, for a setup run without a terminal, when the workflow is the starter setup writes. <VersionBadge type="changed" version="v5.4.3" /> | none                        |
+| `credential=true`      | Seals a GitHub token for the cluster to fetch each PR's commit with, for a private repository; setup offers it when it sees one. See [Private repositories](#private-repositories).                            | `credential: true`          |
+| `dataMode=shared`      | Lets previews use the cluster's databases rather than requiring a branch of them.                                                                                                                              | `branched_databases: false` |
+| `domain=<domain>`      | Sets the preview domain, for a self-managed cluster or one you reach through a custom domain.                                                                                                                  | `domain: <domain>`          |
+| `maxPreviews=<n>`      | Caps how many previews of the application each node keeps live. A deploy past the cap is refused, so close PRs you are done with.                                                                              | none                        |
+| `maxTtlDays=<days>`    | The longest a preview lives after its last deploy, `7` by default.                                                                                                                                             | none                        |
 
 The cluster holds these limits in the preview role, and enforces them on every deploy, so a change to the workflow cannot raise them.
 
@@ -568,7 +568,7 @@ EOF
 
 ### The workflow setup writes
 
-When `.github/workflows/preview.yaml` doesn't exist, `harper preview setup` offers to write one. <VersionBadge type="changed" version="v5.4.3" /> From v5.4.3 it runs [`HarperFast/deploy-action`](https://github.com/HarperFast/deploy-action), pinned by commit, so it posts the PR comment and records the GitHub Deployment like the workflow above, and both jobs stay skipped until `HARPER_PREVIEW_TARGET` is set. Setup creates the Actions event policy only for this starter. Before v5.4.3 it ran the same lifecycle with `harper preview` commands instead of the action. For `app=my-app` and the default branch `main`:
+When `.github/workflows/preview.yaml` doesn't exist, `harper preview setup` offers to write one. <VersionBadge type="changed" version="v5.4.3" /> From v5.4.3 it runs [`HarperFast/deploy-action`](https://github.com/HarperFast/deploy-action), pinned by commit, so it posts the PR comment and records the GitHub Deployment like the workflow above, and both jobs stay skipped until `HARPER_PREVIEW_TARGET` is set. Setup creates the Actions event policy only for this starter, byte for byte, so let setup write it (`write_workflow=true`) rather than copying it from here. It refuses to write it for an `http://` target other than a loopback address, which the action refuses. Before v5.4.3 it ran the same lifecycle with `harper preview` commands instead of the action. For `app=my-app` and the default branch `main`:
 
 <details>
 <summary>The starter workflow</summary>
