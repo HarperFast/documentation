@@ -464,7 +464,7 @@ harper preview setup app=my-app
 
 Commit the workflow to the default branch. GitHub runs a `pull_request_target` workflow from there, not from the PR. Create [the GitHub environments](#create-the-github-environments) before you commit it, so the first PR's deploy runs under their rules.
 
-A few options change what setup enables, and three need the matching action input in both jobs. The CLI reference describes [`harper preview setup`](/reference/v5/cli/commands#harper-preview-setup) itself.
+A few options change what setup enables, and three need the matching action input on the deploy step; the cleanup job's drop takes only `app`. The CLI reference describes [`harper preview setup`](/reference/v5/cli/commands#harper-preview-setup) itself.
 
 | `harper preview setup` | What it does                                                                                                                                                                                                   | Action input                |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
@@ -634,7 +634,7 @@ harper preview drop app=my-app pr=42
 - **Expiry.** Each deploy sets the preview to expire `ttl` days later, 7 by default and never more than the application's `maxTtlDays`. One node drops each expired preview on every node, checking every [`deployment.previews.sweepInterval`](/reference/v5/configuration/options#deployment).
 - **How it is set up.** [`get_preview_policy`](/reference/v5/operations-api/operations#get_preview_policy) returns the application's identity, policies and limits, and in `problems`, anything on the cluster that differs from what `enable_previews` wrote.
 - **A failed preview.** A preview that fails to load in its [canary worker](/reference/v5/operations-api/operations#certifying-a-release-in-a-canary-worker) fails the deploy, and the job's log says why.
-- **Turning previews off.** `harper preview teardown app=my-app` revokes the identity, drops every preview of the application on every node, and removes the user, role and trust policies. It leaves the workflow file and the repository variable for you to remove.
+- **Turning previews off.** `harper preview teardown app=my-app` revokes the identity, drops every preview of the application on every node, and removes the user, role and trust policies. It leaves the workflow file and the repository variable for you to remove, and, in a public repository, the Actions event policy setup created, `Allow Harper previews (preview.yaml)`, which you delete in **Settings > Actions > Policies**.
 
 #### Sweeping missed previews
 
