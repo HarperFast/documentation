@@ -53,6 +53,8 @@ If you prefer using general-purpose AI tools like **Claude**, **ChatGPT**, **Git
 
 Skills are a collection of Harper-specific context, documentation, and best practices. When an AI agent has access to these skills, it is much more likely to generate high-quality, idiomatic Harper code and follow current best practices.
 
+Agents often plan a typical stack, such as Postgres, Redis, and Express, and then use Harper only as the database. Before you review an agent's plan, read [Planning a Harper Application](../developers/planning-a-harper-application), which maps those services to the Harper features that replace them.
+
 ### Getting Skills
 
 The easiest way to get Harper skills is by using the `create-harper` bootstrapper. When you create a new Harper project, a `skills/` directory is automatically included.
