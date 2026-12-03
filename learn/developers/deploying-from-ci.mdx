@@ -707,7 +707,7 @@ With the default `dataMode=branched`, the cluster refuses a preview deploy that 
 - **The `system` database**, users and roles, cannot be branched. Roles a preview declares apply to the whole cluster.
 - **A database created after the preview loads** is not branched.
 - **Work outside the database**, such as calls to other services, or files written outside the application's own directory, happens once per preview.
-- **Bundled server code that imports `harper`**, such as a Next.js server bundle, reached the cluster's databases rather than the preview's copy before <VersionBadge version="v5.4.2" />, and still can when something imported `harper` before the preview loaded ([harper#4593](https://github.com/HarperFast/harper/issues/4593)). Use the bare `tables` and `databases` globals in such code: they reach the copy on every v5.4 release.
+- **Bundled server code that imports `harper`**, such as a Next.js server bundle. <VersionBadge type="changed" version="v5.4.3" /> Before v5.4.3 it reached the cluster's databases rather than the preview's copy, and it still can when something imported `harper` before the preview loaded ([harper#4593](https://github.com/HarperFast/harper/issues/4593)). Use the bare `tables` and `databases` globals in such code: they reach the copy on every v5.4 release.
 
 With `dataMode=shared`, previews read and write the cluster's databases, the ones production uses if it runs on the same cluster. A preview's writes, schema changes and startup work then change production's data. Use it only for an application whose data a preview may change, or on a cluster for previews alone.
 
