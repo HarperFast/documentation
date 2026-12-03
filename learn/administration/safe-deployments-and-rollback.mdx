@@ -59,7 +59,7 @@ harper deploy project=my-app restart=true
 
 The CLI packages the directory and uploads it, and Harper installs its dependencies. On Fabric and Harper Pro, a deploy reaches every node unless you pass `replicated=false`. The `create-harper` templates' `npm run deploy` script uses `restart=rolling` and polls the job; see [Choose a restart mode](#choose-a-restart-mode).
 
-The upload includes everything in the directory except `node_modules`, including `.git` and any `.env` file. Deploy from a clean checkout, or stage only the files you want to ship, as the next section does.
+The upload includes everything in the directory except `node_modules`, including `.git` and any `.env` file, though from v5.5.0 not `.env.local` or `.env.<name>.local` (see [Log in](#log-in)). Deploy from a clean checkout, or stage only the files you want to ship, as the next section does.
 
 ### A frontend built once
 
