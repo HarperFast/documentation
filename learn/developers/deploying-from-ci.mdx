@@ -597,7 +597,7 @@ jobs:
       group: harper-preview-${{ github.event.pull_request.number }}
     steps:
       - name: Deploy the preview
-        uses: HarperFast/deploy-action@a4a8af4e47add946657310b546f9e483d44b5cc5 # v1.0.1
+        uses: HarperFast/deploy-action@d4abfe2dc005ddc3a2466695daac2836dbb8836b # v1.1.0
         with:
           target: ${{ vars.HARPER_PREVIEW_TARGET }}
           app: "my-app"
@@ -612,7 +612,7 @@ jobs:
       deployments: write
     steps:
       - name: Remove the preview
-        uses: HarperFast/deploy-action@a4a8af4e47add946657310b546f9e483d44b5cc5 # v1.0.1
+        uses: HarperFast/deploy-action@d4abfe2dc005ddc3a2466695daac2836dbb8836b # v1.1.0
         with:
           target: ${{ vars.HARPER_PREVIEW_TARGET }}
           app: "my-app"
@@ -694,7 +694,7 @@ Build each PR in a separate `pull_request` workflow instead, which gets no ident
 
 Commit both files to the default branch. A pull request reads `preview-build.yaml` from its merge with the default branch, so a PR that is already open gets its first build at its next push. GitHub starts no `pull_request` run for a PR with a merge conflict, so until the conflict is resolved, its preview job waits for a build and then fails. It also means a PR can change the build workflow, its permissions and the secrets it reads, as any same-repository `pull_request` run can: keep secrets the build must not expose out of it. The cluster's identity stays out of reach, since its trust policies match only `pull_request_target`. Change the build steps to suit the application, keeping the artifact's name: setup checks only `preview.yaml`, and the preview job runs nothing from what it downloads. Setup keeps a `preview-build.yaml` that matches the one it writes, as after an earlier run that stopped, and refuses to replace a different one; and when the application's config serves a prebuilt Next.js app, it will not write the starter that deploys by reference unless you pass `build=true` for the pair or `build=false` to write it anyway. See [`harper preview setup`](/reference/v5/cli/commands#harper-preview-setup).
 
-Before v5.5.0, write the pair yourself, pinning a deploy-action release whose [README](https://github.com/HarperFast/deploy-action#inputs) lists the `build_workflow` input, which does the waiting; an older release ignores it and deploys the PR's source by reference. Two other routes do the same work in your own steps:
+Before v5.5.0, write the pair yourself, pinning deploy-action v1.1.0 or later, whose [`build_workflow` input](https://github.com/HarperFast/deploy-action#inputs) does the waiting; an older release ignores it and deploys the PR's source by reference. Two other routes do the same work in your own steps:
 
 - Publish each PR's build as a package from the `pull_request` workflow, and deploy the published package from the preview job, with the action's `args` input (`args: package=npm:@my-org/my-app@pr-${{ github.event.pull_request.number }}`). GitHub starts both workflows at once, and the trust policies match only `pull_request_target`, so the preview job has to wait for that build itself.
 - Download the artifact in the preview job's own steps and deploy the directory with the action's `path` and `by_ref: false`. Look the run up by its head commit and branch, accept only a successful run whose head repository is this one, and download its artifact by name. Listing runs and downloading another run's artifact need `actions: read` in the preview job's permissions. This site's own [preview workflow](https://github.com/HarperFast/documentation/blob/main/.github/workflows/preview.yaml) takes this route.
