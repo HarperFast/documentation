@@ -38,6 +38,11 @@ const sidebarsLearn: SidebarsConfig = {
 			items: [
 				{
 					type: 'doc',
+					id: 'developers/planning-a-harper-application',
+					label: 'Planning a Harper Application',
+				},
+				{
+					type: 'doc',
 					id: 'developers/harper-applications-in-depth',
 					label: 'Harper Applications in Depth',
 				},
