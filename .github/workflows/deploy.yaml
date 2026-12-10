@@ -256,6 +256,40 @@ jobs:
           name: github-pages-standby-${{ github.run_attempt }}
           path: site
 
+      # deploy-pages resolves the artifact by name through the artifact service's ListArtifacts,
+      # which can omit a just-finalized artifact for up to a minute (actions/deploy-pages#451).
+      # Wait until that same listing has it.
+      - name: Wait for the artifact service to list the standby site
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          ARTIFACT_NAME: github-pages-standby-${{ github.run_attempt }}
+        with:
+          script: |
+            const token = process.env.ACTIONS_RUNTIME_TOKEN;
+            const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+            const [, workflow_run_backend_id, workflow_job_run_backend_id] = claims.scp
+              .split(' ')
+              .find((scope) => scope.startsWith('Actions.Results:'))
+              .split(':');
+            const url = `${new URL(process.env.ACTIONS_RESULTS_URL).origin}/twirp/github.actions.results.api.v1.ArtifactService/ListArtifacts`;
+            const started = Date.now();
+            while (true) {
+              const response = await fetch(url, {
+                method: 'POST',
+                headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+                body: JSON.stringify({ workflow_run_backend_id, workflow_job_run_backend_id }),
+              });
+              if (!response.ok) throw new Error(`ListArtifacts failed: ${response.status} ${await response.text()}`);
+              const { artifacts = [] } = await response.json();
+              const seconds = Math.round((Date.now() - started) / 1000);
+              if (artifacts.some((artifact) => artifact.name === process.env.ARTIFACT_NAME)) {
+                core.info(`Listed after ${seconds}s`);
+                return;
+              }
+              if (seconds >= 300) throw new Error(`${process.env.ARTIFACT_NAME} is still not listed after ${seconds}s`);
+              await new Promise((resolve) => setTimeout(resolve, 3000));
+            }
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
