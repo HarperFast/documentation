@@ -281,8 +281,13 @@ jobs:
                   body: JSON.stringify({ workflow_run_backend_id, workflow_job_run_backend_id }),
                   signal: AbortSignal.timeout(15000),
                 });
-                if (!response.ok) throw new Error(`ListArtifacts returned ${response.status} ${await response.text()}`);
+                const { status } = response;
+                if (status >= 400 && status < 500 && status !== 408 && status !== 429) {
+                  return core.setFailed(`ListArtifacts returned ${status} ${await response.text()}`);
+                }
+                if (!response.ok) throw new Error(`ListArtifacts returned ${status} ${await response.text()}`);
                 const { artifacts = [] } = await response.json();
+                lastError = undefined;
                 if (artifacts.some((artifact) => artifact.name === process.env.STANDBY_ARTIFACT)) {
                   core.info(`Listed after ${Math.round((Date.now() - started) / 1000)}s`);
                   return;
