@@ -283,7 +283,7 @@ flowchart TD
   </TabItem>
   <TabItem value="return" label="Returning">
 
-1. **Confirm the databases are current.** Check the expected peer sockets for every database this node serves and verify convergence. If you isolated replication in Draining step 5, `cluster_status` and a sentinel are not enough: keep it isolated until this node or its peers have been rebuilt under the [replication guide's policy](./operating-replication.mdx#what-moves-automatically-and-what-does-not). For a routine return with retained history:
+1. **Confirm the databases are current.** Check the expected peer sockets for every database this node serves and verify convergence. If you isolated replication in Draining step 5, `cluster_status` and a sentinel are not enough. Keep replication isolated until you complete the [long-absent node recovery steps for your cluster](./operating-replication.mdx#what-moves-automatically-and-what-does-not). For a routine return with retained history:
 
    ```bash
    harper cluster_status target=https://node-1.example.com:9925 json=true
