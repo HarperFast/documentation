@@ -107,7 +107,9 @@ Measure incremental catch-up and full synchronization separately. Peers retain t
 :::danger
 **A long-absent node must not reconnect with its existing data.** If it was disconnected longer than its peers retain history, or you cannot show otherwise, keep it out of rotation and isolate replication before Harper starts.
 
-For [schema-defined sharding](/reference/v5/replication/residency) <VersionBadge version="v5.4.0" />, keep the node isolated. Preserve any writes it accepted that may exist only on that node and plan how to reconcile them before clearing data. Verify a complete same-shard peer or backup for each affected shard. Use [Recovering a lost node](/reference/v5/replication/residency#recovering-a-lost-node) to choose between restoring a backup that preserves the original node's history and joining with a fresh node name.
+For [schema-defined sharding](/reference/v5/replication/residency) <VersionBadge version="v5.4.0" />, these steps apply only to node recovery. Keep the node isolated. Preserve any writes it accepted that may exist only on that node and plan how to reconcile them before clearing data. Verify a complete, authoritative same-shard peer or backup for each affected shard. Use [Recovering a lost node](/reference/v5/replication/residency#recovering-a-lost-node) to choose between restoring a backup that preserves the original node's history and joining with a fresh node name.
+
+To roll back writes in a sharded cluster, keep replication isolated until you have validated a separate restore and peer re-entry plan. A co-owner can replay the writes you intended to undo.
 
 For clusters without schema-defined sharding, use the steps below after verifying that the recovery source holds all the records the nodes being rebuilt need.
 
@@ -278,7 +280,7 @@ On a non-production cluster under write load:
 - [ ] Alerts configured on missing peers, sustained latency growth, stalled commit progress during writes, and stale sentinel values
 - [ ] Non-commutative operations identified and given an owner, a serialization point, or an external coordinator
 - [ ] Replication certificate expiry dates tracked with an alert
-- [ ] Long-absent node policy identifies which nodes to isolate and rebuild for each authoritative source and how to verify a complete source for each shard before reinstalling
+- [ ] Long-absent node policy identifies which nodes to isolate and rebuild. Before reinstalling, verify that the recovery source is complete and authoritative for the data those nodes need, including a source for each affected shard.
 - [ ] Replication interruption and recovery exercise completed and dated
 
 ## Additional Resources
