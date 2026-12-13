@@ -51,13 +51,14 @@ Choose the number of owning shards and the minimum number of owners when you cre
 - **Shards (`shards`).** The number of owning shards, from 2 to 256 without spares. With spares, one owning shard is allowed, and the total of owning and spare shards can be at most 256.
 - **Owners per shard (`minOwners`).** The fewest running owners each owning shard must keep. Use a whole number of at least 1. The default is 2.
 
-On Harper 5.4.0 or later, the Fabric API can also place replicas on spare shard IDs. Fabric checks that the cluster's hosts support spare shards when you create it. Replicas own no records and do not count toward `minOwners`. For the `sharding.spares` and `regionPlans[].replicas` fields and their scaling limits, see the [Fabric API Reference](./api-reference.md).
+On Harper 5.4.0 or later, the Fabric API can also place replicas on spare shard IDs. Replicas own no records and do not count toward `minOwners`. Find `sharding.spares` and `regionPlans[].replicas` under `POST /Cluster/` in the [Fabric REST reference](https://fabric.harper.fast/docs/reference/rest/).
 
 Fabric refuses to create the cluster, and creates nothing, unless:
 
 - the cluster is Colocated or Dedicated.
 - its regions give it at least `shards` multiplied by `minOwners` owner instances. Two shards with two owners each need four owner instances.
 - it runs Harper 5.4.0-beta.3 or later.
+- if the request includes spare shards, it runs Harper 5.4.0 or later and Fabric can place it on hosts that support spare shards in the selected regions.
 
 The sharding settings, including the number of spare shards, are fixed at creation. Sharded clusters must stay on Harper 5.4.0-beta.3 or later, or 5.4.0 or later if they have spare shards.
 
@@ -81,12 +82,12 @@ To add owners, increase the cluster's instance count. See [How Fabric Assigns Sh
 
 Removing instances from Studio's Edit page or with `PUT /Cluster/<cluster id>/` must leave every owning shard at least `minOwners` running owners.
 
-- Fabric counts the owners it records as running. Owners still copying data or in an error state are excluded. It can take a few seconds to record a host failure. If an owner is failing, wait for its shard to recover before scaling in.
+- Fabric counts the owners it records as running. Owners still copying data or in an error state are excluded. It can take a few seconds to record a host failure. Wait for the shard to recover before scaling in. If an owner has been offline longer than its peers retain history, or you cannot verify that history is retained, contact Harper support. See the [long-absent node recovery policy](/learn/administration/operating-replication#what-moves-automatically-and-what-does-not).
 - When a change removes some of a region's instances rather than the whole region, Fabric chooses which ones go, keeping enough in every shard.
 - A change that would leave a shard short fails with 400 and changes nothing. The error names the shard and how many running owners it has now.
-- Removing replicas requires a Harper release that drains their accepted writes to owners before removal. On a release without that support, Fabric returns 400 before changing plans. See the replica scaling limits in the [Fabric API Reference](./api-reference.md).
+- Replica removal is currently unavailable in Fabric. A request that would remove a replica returns 400 before changing plans. Find the replica scaling limits under `PUT /Cluster/{id}` in the [Fabric REST reference](https://fabric.harper.fast/docs/reference/rest/).
 - Fabric answers before it removes anything and rechecks the recorded owner count just before removal. If the recount finds too few owners, Fabric removes nothing. A removal-only update can return the cluster to `RUNNING` with its old plans. An update that also adds or moves instances can leave the cluster `FAILED`. Poll the cluster's `status` and `plans` for the outcome.
-- A plan change that moves instances can pause in `UPDATING` if a record-lock check blocks removal. If the move pauses, give Harper support the `workflowId` from the cluster read.
+- A workflow that removes or moves instances can pause in `UPDATING`. If it pauses, give Harper support the `workflowId` from the cluster read.
 - A cluster with `status: FAILED` refuses further edits from Studio or `PUT` until Harper support repairs it. Ask for help on [Discord](https://harper.fast/discord) and keep the cluster in its current state. A restart can clear the failed status while the stored `plans` still describe the refused change.
 - `regionPlans` in a `PUT` lists every region the cluster keeps. A region left out is removed. Build the writable `regionPlans` entries from a fresh `GET /Cluster/<cluster id>/` and its `plans` field. Include the required fields for each plan and leave out `sharding`. A body built from an older read can undo someone else's change.
 - During a scale-in, Fabric rechecks the stored region ID for each region losing instances against the ID it read at the start of that `PUT`. A mismatch returns 409 before applying the change. Read the cluster again and apply your change to what it returns.
