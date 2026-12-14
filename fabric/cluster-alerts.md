@@ -77,7 +77,7 @@ Each cluster has one alert policy, which anyone who can update the cluster may c
 - the same for Harper's health checks;
 - what every serving node being `Unavailable` raises.
 
-Change it in Studio, from the cluster's settings, or with the Fabric API:
+Change it in Studio, on the cluster's **Alerts** page, or with the Fabric API:
 
 ```bash
 curl -X PUT https://fabric.harper.fast/ClusterAlertPolicy/<cluster id> \
