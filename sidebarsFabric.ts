@@ -96,6 +96,11 @@ const sidebarsFabric: SidebarsConfig = {
 				},
 				{
 					type: 'doc',
+					id: 'cluster-alerts',
+					label: 'Alerts from Your Applications',
+				},
+				{
+					type: 'doc',
 					id: 'grafana-integration',
 					label: 'Grafana Integration',
 				},
