@@ -60,9 +60,10 @@ Harper's health checks report as `system.disk`, `system.memory` and `system.cpu`
 When a cluster has more than one node, Fabric judges the cluster as a whole:
 
 - A key raises an alert as soon as any serving node has held it for the hold time. If nodes report it at different levels, the higher one counts.
-- The alert ends once the hold time has passed since any node last reported it, and every node that reports status has answered since without it. A node that could not be read keeps the alert open; one running a Harper too old to report status does not.
+- The alert ends once the hold time has passed since any node last reported it, and every node that reports status has answered since without it. A node that could not be read keeps the alert open, and so does a faulted node that still reports the key. A node running a Harper too old to report status does not.
+- If a critical key is still reported, but now only as a warning, the critical alert ends with a notification that says so.
 - If a key that raised a warning goes on to raise a critical alert, the warning closes quietly and the critical alert takes over.
-- Taking some nodes out of rotation pages no one. The `availability` alert fires only when every serving node has been `Unavailable` for the hold time, and ends once one is `Available` again. [Load Balancing and Node Availability](./load-balancing.md) explains the `availability` record.
+- Taking some nodes out of rotation pages no one. The `availability` alert fires only when every serving node has been `Unavailable` for the hold time, and ends once one is `Available` again. Nodes that stop reporting do not end it. [Load Balancing and Node Availability](./load-balancing.md) explains the `availability` record.
 
 ## Who is paged
 
@@ -91,4 +92,4 @@ curl -X PUT https://fabric.harper.fast/ClusterAlertPolicy/<cluster id> \
   }'
 ```
 
-Every field is required. `GET` on the same path returns the policy in effect, with `isDefault: true` for a cluster that has none of its own, and `DELETE` puts the cluster back on the defaults. A change applies within a minute. An alert the new policy no longer raises ends once the hold time has passed since it was last seen; one it still raises stays open until what it is about clears.
+Every field is required. `GET` on the same path returns the policy in effect, with `isDefault: true` for a cluster that has none of its own, and `DELETE` puts the cluster back on the defaults. A change applies within a minute. An alert the new policy no longer raises ends once the hold time has passed since it was last seen, without a notification; one it still raises stays open until what it is about clears.
