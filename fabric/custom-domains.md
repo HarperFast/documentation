@@ -6,7 +6,7 @@ title: Custom Domains
 
 ## What are Custom Domains?
 
-Custom domains allow you to serve your Harper Fabric cluster from your own domain (e.g., `api.yourcompany.com`) instead of the default `<cluster name>.<org subdomain>.harperfabric.com` URL. Harper Fabric handles domain verification, DNS validation, and TLS certificate provisioning — all from within the Fabric Studio UI.
+Custom domains allow you to serve your Harper Fabric cluster from your own domain (e.g., `api.yourcompany.com`) instead of the cluster's Fabric [host name](/fabric/cluster-creation-management#host-names), such as `brave-otter.harperfabric.com`. Harper Fabric handles domain verification, DNS validation, and TLS certificate provisioning — all from within the Fabric Studio UI.
 
 ## Prerequisites
 
@@ -62,7 +62,7 @@ After ownership is verified, you will be instructed to add a CNAME record to you
 - **Type**: `CNAME`
 - **Name**: Your subdomain prefix (e.g., `api` for `api.example.com`)
 - **TTL**: Auto
-- **Target**: Your cluster’s Fabric hostname (e.g., `my-cluster.my-org.harperfabric.com`)
+- **Target**: Your cluster’s Fabric hostname (e.g., `brave-otter.harperfabric.com`)
 
 :::info Apex Domains
 Some registrars do not support CNAME records for apex domains (e.g., `yourdomain.com`). In this case, we recommend:

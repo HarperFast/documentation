@@ -4,7 +4,7 @@ title: Load Balancing and Node Availability
 
 # Load Balancing and Node Availability
 
-A Harper Fabric cluster serves your applications from one hostname, the cluster's Fabric hostname (for example `my-cluster.my-org.harperfabric.com`) or a [custom domain](/fabric/custom-domains) pointed at it. Fabric's load balancer picks a node of the cluster for each new connection to that hostname. This page covers how it decides which nodes may receive traffic, and how to read or change that decision for one node.
+A Harper Fabric cluster serves your applications from one hostname, the cluster's Fabric [hostname](/fabric/cluster-creation-management#host-names) (for example `brave-otter.harperfabric.com`) or a [custom domain](/fabric/custom-domains) pointed at it. Fabric's load balancer picks a node of the cluster for each new connection to that hostname. This page covers how it decides which nodes may receive traffic, and how to read or change that decision for one node.
 
 ## How Fabric decides where traffic goes
 
