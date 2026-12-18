@@ -20,15 +20,15 @@ A cluster is a group of instances managed together to run applications and servi
    - **Estimated P90 Latency, Distribution**: Displays estimated latency based on your selected region and instance size.
 4. Click the "Confirm Payment Details" or "Create New Cluster"(if you chose the free tier) button on the bottom right of the page.
 5. \*Confirm or replace the preferred payment method. Add a new card if necessary
-6. Cluster will begin provisioning as soon as you complete your selections. A free cluster can be ready as soon as you create it; Studio then opens the cluster, where you set its admin password.
+6. Cluster will begin provisioning as soon as you complete your selections. A free cluster can be ready as soon as you create it; Studio then opens the cluster, where an organization admin sets its admin username and password.
 
 ### Host names
 
-Fabric assigns every new cluster it hosts a host name of its own: two words under `harperfabric.com`, such as `brave-otter.harperfabric.com`. The host name is never reused, and it does not change when you rename the cluster or the organization. Studio shows it once the cluster is created, in the cluster's settings and in the confirmation after you create it.
+Fabric assigns every new Colocated or Dedicated cluster a host name of its own: an adjective and a noun under `harperfabric.com`, such as `brave-otter.harperfabric.com`. The create form has no host name field. The host name is never reused, and it does not change when you rename the cluster or the organization. Studio shows it, read-only, in the cluster's settings, and **Config → Overview** shows the cluster's **Application URL**.
 
-- A cluster created before Fabric assigned host names keeps the one it has, of the form `<cluster name>.<organization subdomain>.harperfabric.com`.
-- A self-hosted cluster is reached at the host names you give its instances.
-- Over the [Fabric API](./api-reference.md), the answer to creating a cluster includes its host name (`fqdn`) and `status`. A `PROVISIONING` status with a `workflowId` means the cluster is still being built: read the cluster until its `status` is `RUNNING`. A free cluster may come back already `RUNNING`, with `claimed: true` and `workflowId: null`; set its admin password straight away. The `abbreviatedName` field is deprecated: it no longer forms part of a hosted cluster's host name. It is still accepted, and names the cluster when `name` is left out.
+- A cluster created before Fabric assigned host names keeps the one it has, of the form `<short name>.<organization subdomain>.harperfabric.com`, where the short name is the one entered when the cluster was created, not necessarily its current display name. Its **Application URL** shows the exact address.
+- A self-hosted cluster is reached at the host names you give it: each instance's, and the optional load balancer host name.
+- Over the [Fabric API](./api-reference.md), the answer to creating a cluster includes its host name (`fqdn`) and `status`. A `PROVISIONING` status with a `workflowId` means the cluster is still being built: read the cluster until its `status` is `RUNNING`, or `FAILED`, when `failureReason` says why. A free cluster may come back already `RUNNING`, with `claimed: true` and `workflowId: null`; an organization admin can set its admin username and password straight away. The `abbreviatedName` field is deprecated: it no longer forms part of a hosted cluster's host name. It is still accepted, and names the cluster when `name` is left out; with neither, the cluster is named after its host name's first label.
 
 ## Editing a Cluster
 
@@ -56,7 +56,7 @@ For a cluster at `brave-otter.harperfabric.com`, that is `pr-42.app.brave-otter.
 - Only isolated applications answer on preview hosts. A preview host that no running isolated application lists gets no response; it never reaches the cluster's other applications.
 - A preview host is exactly one label below `app.` and the cluster's host name: `pr-42.app.<cluster host name>` works, and neither `a.pr-42.app.<cluster host name>` nor `pr-42.<cluster host name>` does.
 - Self-hosted clusters have no preview hosts: Fabric does not serve their host names.
-- New clusters serve preview hosts from the start. A cluster created earlier gains them one instance at a time, as each instance's certificate renews, which happens automatically within about seven weeks. Until every instance has renewed, a request for a preview host that reaches an instance without the new certificate gets no response, so on a cluster with several instances previews work only intermittently.
+- New clusters serve preview hosts from the start. A cluster created before preview hosts were introduced gains them one instance at a time, as each instance's certificate renews, which happens automatically within about seven weeks. Until every instance has renewed, a request for a preview host that reaches an instance without the new certificate gets no response, so on a cluster with several instances previews work only intermittently.
 
 ### Previews share a site with production
 
