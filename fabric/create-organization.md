@@ -18,7 +18,7 @@ To create a new organization in Fabric Studio, follow these steps:
 2. Click on the "New Organization" button in the right of the sub-menu.
 3. Enter Organization Details:
    - **Name**: The name of your organization.
-   - **Subdomain**: This will be part of the host name URL for accessing your organization's clusters (e.g., with subdomain "acme" the cluster full host name would be: `<cluster name>.acme.harperfabric.com`).
+   - **Subdomain**: A short, unique name for your organization, such as `acme`. Each cluster Harper hosts gets its own [host name](./cluster-creation-management.md#host-names), which does not include the subdomain; only clusters created before Fabric assigned host names use it, as in `<cluster name>.acme.harperfabric.com`.
 
 4. Click the "Create New Organization" button to finalize the creation of your new organization.
 

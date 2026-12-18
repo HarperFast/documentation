@@ -16,12 +16,19 @@ A cluster is a group of instances managed together to run applications and servi
    - **Cluster Name**: A unique name for your cluster within the organization.
    - **Harper Deployment**: Choose between Colocated, Dedicated, or Self-hosted (see below for details).
    - **Performance & Usage**: Select the cluster size that best fits your needs. Examples include Free, Medium, High, Very High.
-   - **Host Name (Full Host Name)**: Enter the host name for your cluster. This will be part of the URL used to access your cluster (e.g., `<cluster name>.<your organization subdomain>.harperfabric.com`).
    - **Region**: Select the geographic region where you want your cluster to be hosted. Examples include US, Global, Europe.
    - **Estimated P90 Latency, Distribution**: Displays estimated latency based on your selected region and instance size.
 4. Click the "Confirm Payment Details" or "Create New Cluster"(if you chose the free tier) button on the bottom right of the page.
 5. \*Confirm or replace the preferred payment method. Add a new card if necessary
-6. Cluster will begin provisioning as soon as you complete your selections.
+6. Cluster will begin provisioning as soon as you complete your selections. A free cluster can be ready as soon as you create it; Studio then opens the cluster, where you set its admin password.
+
+### Host names
+
+Fabric assigns every new cluster it hosts a host name of its own: two words under `harperfabric.com`, such as `brave-otter.harperfabric.com`. The host name is never reused, and it does not change when you rename the cluster or the organization. Studio shows it once the cluster is created, in the cluster's settings and in the confirmation after you create it.
+
+- A cluster created before Fabric assigned host names keeps the one it has, of the form `<cluster name>.<organization subdomain>.harperfabric.com`.
+- A self-hosted cluster is reached at the host names you give its instances.
+- Over the [Fabric API](./api-reference.md), the answer to creating a cluster includes its host name (`fqdn`) and `status`. A `PROVISIONING` status with a `workflowId` means the cluster is still being built: read the cluster until its `status` is `RUNNING`. A free cluster may come back already `RUNNING`, with `claimed: true` and `workflowId: null`; set its admin password straight away. The `abbreviatedName` field is deprecated: it no longer forms part of a hosted cluster's host name. It is still accepted, and names the cluster when `name` is left out.
 
 ## Editing a Cluster
 
@@ -38,16 +45,16 @@ To edit an existing cluster:
 
 ## Preview Hosts
 
-Colocated and Dedicated clusters can serve short-lived copies of an application, such as one per pull request, under their own host name. A name one label below `app.` and the cluster's full host name reaches the [isolated application](/reference/v5/components/applications#isolated-applications) deployed with that name as its `host`:
+Colocated and Dedicated clusters can serve short-lived copies of an application, such as one per pull request, under their own host name. A name one label below `app.` and the cluster's host name reaches the [isolated application](/reference/v5/components/applications#isolated-applications) deployed with that name as its `host`:
 
 ```
-pr-42.app.<cluster name>.<organization subdomain>.harperfabric.com
+pr-42.app.<cluster host name>
 ```
 
-Fabric points every name under `app.<cluster name>.<organization subdomain>.harperfabric.com` at the cluster and adds `*.app.<cluster name>.<organization subdomain>.harperfabric.com` to each instance's certificate, so a new preview needs a deploy and nothing else: no custom domain to add, verify, or bind, and no setting to turn on.
+For a cluster at `brave-otter.harperfabric.com`, that is `pr-42.app.brave-otter.harperfabric.com`. Fabric points every name under `app.<cluster host name>` at the cluster and adds `*.app.<cluster host name>` to each instance's certificate, so a new preview needs a deploy and nothing else: no custom domain to add, verify, or bind, and no setting to turn on.
 
 - Only isolated applications answer on preview hosts. A preview host that no running isolated application lists gets no response; it never reaches the cluster's other applications.
-- A preview host is exactly one label below `app.` and the cluster's host name: `pr-42.app.<cluster name>.…` works, and neither `a.pr-42.app.<cluster name>.…` nor `pr-42.<cluster name>.…` does.
+- A preview host is exactly one label below `app.` and the cluster's host name: `pr-42.app.<cluster host name>` works, and neither `a.pr-42.app.<cluster host name>` nor `pr-42.<cluster host name>` does.
 - Self-hosted clusters have no preview hosts: Fabric does not serve their host names.
 - New clusters serve preview hosts from the start. A cluster created earlier gains them one instance at a time, as each instance's certificate renews, which happens automatically within about seven weeks. Until every instance has renewed, a request for a preview host that reaches an instance without the new certificate gets no response, so on a cluster with several instances previews work only intermittently.
 
@@ -55,7 +62,7 @@ Fabric points every name under `app.<cluster name>.<organization subdomain>.harp
 
 A preview runs under the cluster's own host name, so browsers treat it as the same site as anything your production application serves from that host name. Deploy as a preview only code you would trust in production. What production serves only from a custom domain is a different site from the cluster's previews, and the cautions below don't apply to it.
 
-- A preview can set a cookie with `Domain=<cluster name>.<organization subdomain>.harperfabric.com`, which browsers then send to every application on the cluster, alongside any cookie of the same name the cluster set itself. For a cookie your production application relies on, such as a session cookie, use a name that starts with `__Host-` and set it with `Secure`, `Path=/` and no `Domain`, as browsers require of that prefix: a preview can then neither set nor replace it, and browsers never send it to a preview, as they do any cookie production sets with a `Domain`. Harper's own session cookie keeps its name, so it cannot take this protection.
+- A preview can set a cookie with `Domain=<cluster host name>`, which browsers then send to every application on the cluster, alongside any cookie of the same name the cluster set itself. For a cookie your production application relies on, such as a session cookie, use a name that starts with `__Host-` and set it with `Secure`, `Path=/` and no `Domain`, as browsers require of that prefix: a preview can then neither set nor replace it, and browsers never send it to a preview, as they do any cookie production sets with a `Domain`. Harper's own session cookie keeps its name, so it cannot take this protection.
 - `SameSite` does not separate a preview from production: a page served from a preview can send requests to your production application with production's cookies attached. Protect requests that change state with a CSRF token or an `Origin` check, not `SameSite` alone.
 
 ## Harper Deployment Types:
