@@ -115,6 +115,11 @@ const sidebarsFabric: SidebarsConfig = {
 					href: '/fabric/organization-management',
 					label: 'Users & Roles',
 				},
+				{
+					type: 'doc',
+					id: 'backup-and-restore',
+					label: 'Backup & Restore',
+				},
 			],
 		},
 		{

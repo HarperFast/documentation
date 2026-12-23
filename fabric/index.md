@@ -43,6 +43,7 @@ These pages cover clusters Harper hosts. For a self-hosted cluster, you manage i
 ### Administer
 
 - [Manage users and roles](./organization-management.md): add people to your organization, and create roles that set what each person can do.
+- [Back up and restore a cluster](./backup-and-restore.md): keep your own off-cluster backups, and know what a restore involves.
 
 ### Automate
 
