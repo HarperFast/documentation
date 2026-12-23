@@ -22,6 +22,10 @@ This guide covers choosing a backup mechanism, keeping an independent copy, and 
 - [Operating Replication](./operating-replication.mdx), because a restore in a replicated cluster is a replication event as much as a storage one
 - A non-production database you are willing to destroy
 
+:::note
+On a cluster Harper Fabric hosts, you have the Operations API but no shell on a node, and you cannot stop Harper or isolate a node's replication. See [Backup and Restore](/fabric/backup-and-restore) in the Fabric docs for what applies there.
+:::
+
 ## Decide before you choose a command
 
 Record these decisions in your reliability plan:
@@ -116,7 +120,14 @@ harper get_backup database=data target=https://operations.node-2.example.com out
 
 `target=` only changes which node the snapshot is read from. It writes a file and nothing else: it does not restore, import, or clone that node's database onto the local one.
 
-`restore_backup` accepts only a managed `backup_id` from the node's own repository; it cannot read a `get_backup` file. Follow the [manual restore procedure](/reference/v5/backups/overview#example-download-a-snapshot-and-restore-it-manually) with Harper stopped and its process exited. For RocksDB, extract the engine files excluding `blobs/` into the database directory, then extract each `blobs/<rootIndex>/` tree into its configured blob root. Extracting the whole archive into the database directory loses blob data; `exclude_blobs=true` archives contain none. For LMDB, replace `<storage.path>/<database>.mdb`; recover external blobs from a coordinated filesystem or volume backup.
+<VersionBadge version="v5.5.0" /> `restore_backup` restores a RocksDB `get_backup` archive directly, blobs included,
+with the server running or stopped: `harper restore_backup database=data file=./data.tar.gz`. See [restoring a
+`get_backup` archive](/reference/v5/backups/operations#restoring-a-get_backup-archive). Like every restore, it refuses
+to run on a node with replication peers.
+
+Before v5.5.0, `restore_backup` accepts only a managed `backup_id` from the node's own repository and cannot read a `get_backup` file. Follow the [manual restore procedure](/reference/v5/backups/overview#example-download-a-snapshot-and-restore-it-manually) with Harper stopped and its process exited. For RocksDB, extract the engine files excluding `blobs/` into the database directory, then extract each `blobs/<rootIndex>/` tree into its configured blob root. Extracting the whole archive into the database directory loses blob data; `exclude_blobs=true` archives contain none.
+
+For LMDB on any version, replace `<storage.path>/<database>.mdb`; recover external blobs from a coordinated filesystem or volume backup.
 
 Note also that `get_backup` always streams the current state. It cannot download a historical managed backup, so it is a way to take a fresh off-host copy, not a way to export your retention history.
 
@@ -196,7 +207,7 @@ For an in-place recovery:
    harper restore_backup database=data backup_id=1 target=https://node-1.example.com:9925 json=true
    ```
 
-   For an offline restore, use the [local CLI procedure](/reference/v5/backups/operations#running-backup-operations-from-the-cli). For a `get_backup` file, follow the [manual restore procedure](/reference/v5/backups/overview#example-download-a-snapshot-and-restore-it-manually) with Harper stopped and its process exited, including the blob roots.
+   For an offline restore, use the [local CLI procedure](/reference/v5/backups/operations#running-backup-operations-from-the-cli). For a `get_backup` file, use `restore_backup file=` from v5.5.0; before that, follow the [manual restore procedure](/reference/v5/backups/overview#example-download-a-snapshot-and-restore-it-manually) with Harper stopped and its process exited, including the blob roots.
 
 5. Verify data expectations locally before any peer sees the node.
 6. Add the peers back, and reconnect replication under the policy you proved in an isolated multi-node drill. Verify convergence, then complete the traffic-admission checks before restoring traffic. If peers still hold the data this restore was meant to undo, do not reconnect this node to them. Rebuild the peers from it, as the [long-absent node policy](./operating-replication.mdx#what-moves-automatically-and-what-does-not) describes for an authoritative node: once it passes the traffic-admission checks, it returns to rotation, still isolated, as the peers leave, and only the peers wait for convergence.
@@ -204,6 +215,19 @@ For an in-place recovery:
 :::danger
 **Draining traffic does not stop replication.** A drained node continues exchanging transactions with peers. An offline restore stops that exchange while Harper is down, but configured routes can reconnect as soon as it starts. Keep replication isolated until validation is complete and you are ready to execute the re-entry policy.
 :::
+
+## Rebuilding a cluster from a backup
+
+When every node is lost or untrustworthy, there are no peers to isolate from, and the procedure is shorter:
+
+1. Start one node with no replication peers, on the Harper version the backup was taken on.
+2. Restore the backup onto it and verify the data locally, as in steps 4 and 5 above.
+3. Add the other nodes as fresh peers so that each is built from the restored node. Do not restore the same backup onto several nodes and then connect them: each node would treat the restored records as its own writes. <VersionBadge type="changed" version="v5.5.0" /> From v5.5.0 a node cloned from a leader receives a snapshot of each eligible database instead of a row-by-row copy.
+4. Complete the traffic-admission checks, then return nodes to rotation.
+
+Do not restore the old cluster's `system` database onto the new one: it carries the old cluster's node list. Recreate users and roles from a saved `list_roles` and `list_users` export, and redeploy applications.
+
+On a cluster Harper Fabric hosts, see [Backup and Restore](/fabric/backup-and-restore#restore-a-multi-node-cluster).
 
 ## What backups cannot fix
 
@@ -235,6 +259,7 @@ For records requiring long-term preservation, keep a separate export in a docume
 - **Schedule backups per database, matched to that database's recovery point.** A single cluster-wide cadence overspends on some databases and underspends on the ones that matter.
 - **Alert on job failure and recovery-point age.** Track the newest fully verified recovery point and alert before its age exceeds your RPO.
 - **Record the storage engine per database in your inventory** and re-check after migrations, since your entire mechanism choice depends on it.
+- **Before v5.5.0, take `get_backup` snapshots while writes are quiet.** A snapshot taken under write load can restore without some writes acknowledged before it started. v5.5.0 captures the log position before it lists the table files.
 
 ## Readiness checklist
 
@@ -252,7 +277,8 @@ For records requiring long-term preservation, keep a separate export in a docume
 - [ ] `verify_backup` runs on a schedule, with `verify_checksum` at least periodically
 - [ ] Blob contents understood to be unchecked by `verify_backup`, which confirms only that the blob snapshot is present
 - [ ] Restore constraints documented for user databases, component-held databases, and `system`
-- [ ] Off-host `get_backup` file restore procedure written down and rehearsed with Harper stopped, including manual extraction and blob-root recovery; `restore_backup` cannot read the file
+- [ ] Off-host `get_backup` file restore procedure written down and rehearsed: `restore_backup file=` from v5.5.0, or before that the manual extraction with Harper stopped, including blob-root recovery
+- [ ] Users and roles exported with `list_roles` and `list_users`, and a procedure to recreate them on a rebuilt cluster
 - [ ] Restore authority named, and restore execution logged
 - [ ] Restore procedure isolates the node from replication, not just from user traffic, since the availability flag does not stop peer exchange
 - [ ] Safe mode known as the way to restore a database a component holds open, and to reach a node a broken component stopped

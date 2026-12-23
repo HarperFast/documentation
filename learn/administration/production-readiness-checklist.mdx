@@ -134,7 +134,8 @@ From [Backup and Recovery](./backup-and-recovery.mdx).
 - [ ] `verify_backup` runs on a schedule
 - [ ] Blob integrity understood to be unverified by `verify_backup`
 - [ ] Restore constraints documented for user databases, component-held databases, and `system`
-- [ ] Off-host `get_backup` file restore procedure written down and rehearsed with Harper stopped, including manual extraction and blob-root recovery; `restore_backup` cannot read the file
+- [ ] Off-host `get_backup` file restore procedure written down and rehearsed: `restore_backup file=` from v5.5.0, or before that the manual extraction with Harper stopped, including blob-root recovery
+- [ ] Users and roles exported with `list_roles` and `list_users`, and a procedure to recreate them on a rebuilt cluster
 - [ ] Restore authority named, and restore execution logged
 - [ ] Restore procedure isolates the node from replication, not just from user traffic
 - [ ] Restore tested in a disposable, isolated environment using a compatible Harper version
